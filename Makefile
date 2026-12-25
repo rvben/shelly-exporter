@@ -1,4 +1,4 @@
-.PHONY: help build test run clean docker-build docker-buildx docker-push docker-push-ghcr docker-run lint format check build-release release all-checks dev-run gh-secrets coverage
+.PHONY: help build test run clean docker-build docker-buildx docker-push docker-push-ghcr docker-run lint format check build-release release-patch release-minor release-major all-checks dev-run gh-secrets coverage
 
 # Default target
 help:
@@ -18,7 +18,9 @@ help:
 	@echo "  make docker-push-ghcr - Build and push multi-arch to GitHub Container Registry"
 	@echo "  make docker-run   - Run Docker container"
 	@echo "  make dev-run      - Run with example hosts for development"
-	@echo "  make release      - Prepare and create a release (requires VERSION=v0.1.0)"
+	@echo "  make release-patch - Release the next patch version with vership"
+	@echo "  make release-minor - Release the next minor version with vership"
+	@echo "  make release-major - Release the next major version with vership"
 	@echo "  make gh-secrets   - Set GitHub Actions secrets from .env file"
 
 # Build debug binary
@@ -109,29 +111,17 @@ check:
 	cargo fmt -- --check
 	cargo clippy -- -D warnings
 
-# Prepare a release
-release:
-	@if [ -z "$$VERSION" ]; then \
-		echo "Error: VERSION environment variable is required"; \
-		echo "Usage: VERSION=v0.1.0 make release"; \
-		exit 1; \
-	fi
-	@echo "Preparing release $$VERSION..."
-	@echo "1. Running checks..."
-	@$(MAKE) check
-	@echo "2. Updating version in Cargo.toml..."
-	@VERSION_NUM=$$(echo $$VERSION | sed 's/^v//') && \
-		sed -i.bak "s/^version = \".*\"/version = \"$$VERSION_NUM\"/" Cargo.toml && \
-		rm Cargo.toml.bak
-	@echo "3. Updating Cargo.lock..."
-	@cargo update
-	@echo "4. Committing version changes..."
-	@git add Cargo.toml Cargo.lock
-	@git commit -m "chore: bump version to $$VERSION" || echo "No changes to commit"
-	@echo "5. Creating and pushing tag..."
-	@git tag $$VERSION
-	@git push origin $$VERSION
-	@echo "Release $$VERSION created and pushed!"
+# Releases are cut by vership: it bumps Cargo.toml and Cargo.lock, writes the
+# changelog, runs the checks, then tags and pushes. The tag starts the release
+# workflow.
+release-patch:
+	vership bump patch
+
+release-minor:
+	vership bump minor
+
+release-major:
+	vership bump major
 
 # Run all checks (format, lint, test)
 all-checks: check test
