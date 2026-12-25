@@ -21,7 +21,7 @@ jobs:
     - name: Setup Rust
       uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
       with:
-        toolchain: stable
+        toolchain: 1.100.1
         components: rustfmt, clippy
     
     - name: Run tests
@@ -44,7 +44,7 @@ jobs:
     - name: Setup Rust
       uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
       with:
-        toolchain: stable
+        toolchain: 1.100.1
     
     - name: Authenticate to crates.io via Trusted Publishing
       id: crates_io_auth
@@ -116,7 +116,7 @@ jobs:
     - name: Setup Rust
       uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
       with:
-        toolchain: stable
+        toolchain: 1.100.1
     
     - name: Install musl toolchain
       run: |
