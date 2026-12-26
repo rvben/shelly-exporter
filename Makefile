@@ -1,4 +1,7 @@
-.PHONY: help build test run clean docker-build docker-buildx docker-push docker-push-ghcr docker-run lint format check build-release release-patch release-minor release-major all-checks dev-run gh-secrets coverage
+.PHONY: help build test run clean docker-build docker-buildx docker-push docker-push-ghcr docker-run lint format check build-release release-patch release-minor release-major all-checks dev-run gh-secrets coverage msrv
+
+# Minimum supported Rust version, read from Cargo.toml.
+MSRV := $(shell sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
 
 # Default target
 help:
@@ -11,6 +14,7 @@ help:
 	@echo "  make lint         - Run clippy linter"
 	@echo "  make format       - Format code"
 	@echo "  make check        - Run format check and linter"
+	@echo "  make msrv         - Check with the minimum supported Rust version"
 	@echo "  make clean        - Clean build artifacts"
 	@echo "  make docker-build - Build Docker image (local)"
 	@echo "  make docker-buildx - Build multi-arch Docker image (local)"
@@ -122,6 +126,10 @@ release-minor:
 
 release-major:
 	vership bump major
+
+# Check all targets with the minimum supported Rust version
+msrv:
+	cargo +$(MSRV) check --locked --all-targets
 
 # Run all checks (format, lint, test)
 all-checks: check test
